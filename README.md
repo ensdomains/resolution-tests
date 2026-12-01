@@ -64,32 +64,50 @@ The following libraries and versions are not currently covered by this suite:
 
 Custom resolvers are deployed to test specific resolution scenarios.
 
-| Name               | Chain   | Address                                    | Notes |
-| ------------------ | ------- | ------------------------------------------ | ----- |
-| URTestResolver.sol | Mainnet | 0x1c7B2739AaA9ea0Fc79deB45e0Bb25A1fbb058df | pre-ENSv2 build: answers `0x1111…` through `UniversalResolverV2`, must be redeployed |
-| URTestResolver.sol | Sepolia | 0x0887c5f652e81b8fb95359b04058a14b0fd0a9a9 | pre-ENSv2 build, same caveat |
+| Name               | Chain            | Address                                    | Notes |
+| ------------------ | ---------------- | ------------------------------------------ | ----- |
+| URTestResolver.sol | Mainnet, Sepolia | 0x2Bb00420fc75aDf5A68F3d657348e01bA2fc708e | ENSv2-aware build (CREATE2, same address on both chains) |
+| URTestResolver.sol | Mainnet          | 0x1c7B2739AaA9ea0Fc79deB45e0Bb25A1fbb058df | pre-ENSv2 build: rejects `ENSV1Resolver`, so `reverse(0x3AF5…)` answers `v1-reverse.…` |
+| URTestResolver.sol | Sepolia          | 0x0887c5f652e81b8fb95359b04058a14b0fd0a9a9 | pre-ENSv2 build, same caveat |
 
-### Redeploying `URTestResolver` for ENSv2
+### `URTestResolver` under ENSv2
 
-`UniversalResolverV2` does not call v1 resolvers itself: unmigrated `.eth` names are delegated to `ENSV1Resolver`
-(`0x394D8EB4a4fDF599384DeAb25F31d111d755c398` on mainnet), which becomes the `msg.sender` the test resolver sees.
-The resolver therefore takes a list of trusted mirror senders in its constructor; the deploy script fills it per chain.
+The resolver only advertises `resolve()` (and therefore the "good" answers) to callers on the canonical Universal
+Resolver path. Under ENSv2 that path has two shapes:
+
+- names in the v2 registries (`integration-tests.eth` and its subnames on mainnet, since its migration) are called by
+  the Universal Resolver directly;
+- names still in the v1 registry, including every `addr.reverse` node, are delegated to `ENSV1Resolver`, which is the
+  `msg.sender` the test resolver sees.
+
+The constructor therefore takes a list of trusted mirror senders. The deploy script passes both chains'
+`ENSV1Resolver` (`0x394D…c398` on mainnet, `0x322B…9Cb0` on Sepolia; each has no code on the other chain), so the
+CREATE2 deployment has the same address on both chains.
 
 ```bash
 source .env
-# 1. deploy (any funded key)
-forge script contracts/script/URTestResolver.s.sol:ResolverScript --chain mainnet --rpc-url "$RPC_URL" --broadcast --private-key "$PRIVATE_KEY"
-# 2. point ur.integration-tests.eth at it. The name is owned by the Safe 0xeE9eeaAB0Bb7D9B969D701f6f8212609EDeA252E,
-#    so generate the calldata and submit it as a Safe transaction (to: the ENS registry, value: 0):
-cast calldata 'setResolver(bytes32,address)' $(cast namehash ur.integration-tests.eth) <resolver>
-#    registry: 0x00000000000C2E074eC69A0dFb2997BA6C7d2e1e
-# 3. the reverse case: <0x3AF5CFc7C7f29Da9d7758339b8eaB6a78550Cbed>.addr.reverse is owned by the EOA 0x3AF5…Cbed itself
+# 1. deploy through the deterministic CREATE2 deployer (any funded key, any chain)
+forge script contracts/script/URTestResolver.s.sol:ResolverScript --rpc-url "$RPC_URL" --broadcast --private-key "$PRIVATE_KEY"
+
+# 2. the reverse case: <0x3AF5…Cbed>.addr.reverse is a v1 node owned by the EOA 0x3AF5…Cbed itself
 cast send --rpc-url "$RPC_URL" --private-key <key of 0x3AF5…Cbed> 0x00000000000C2E074eC69A0dFb2997BA6C7d2e1e \
-  'setResolver(bytes32,address)' $(cast namehash 3af5cfc7c7f29da9d7758339b8eab6a78550cbed.addr.reverse) <resolver>
+  'setResolver(bytes32,address)' $(cast namehash 3af5cfc7c7f29da9d7758339b8eab6a78550cbed.addr.reverse) 0x2Bb00420fc75aDf5A68F3d657348e01bA2fc708e
 ```
 
-Expected after the switch: `ur.integration-tests.eth` → `0x2222…` through the UR (and through ENSV1Resolver), `0x1111…` through
-older UR deployments or a direct `addr()` call; `reverse(0x3AF5…Cbed)` → `ur-reverse.integration-tests.eth`.
+`ur.integration-tests.eth` is a v2 subname, so its resolver is changed in the parent's v2 subregistry by the name
+owner (on mainnet, the Safe `0xeE9e…252E`), not in the v1 registry:
+
+```bash
+SUBREGISTRY=0x2A74935E26bF2a46805b2417E27688B77623Dd4b # mainnet; on Sepolia read it with `ens whois ur.integration-tests.eth`
+TOKEN_ID=$(cast call $SUBREGISTRY 'findTokenId(string)(uint256)' ur --rpc-url "$RPC_URL" | awk '{print $1}')
+cast calldata 'setResolver(uint256,address)' $TOKEN_ID 0x2Bb00420fc75aDf5A68F3d657348e01bA2fc708e # submit from the owner
+```
+
+On mainnet the old build still answers correctly for this name because the v2 Universal Resolver calls it directly, so
+this switch is for parity with Sepolia, not a fix.
+
+Expected afterwards: `ur.integration-tests.eth` → `0x2222…` through the Universal Resolver, `0x1111…` through older UR
+deployments or a direct `addr()` call; `reverse(0x3AF5…Cbed)` → `ur-reverse.integration-tests.eth`.
 
 ## Local Development
 
