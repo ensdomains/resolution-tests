@@ -1,13 +1,14 @@
 import { describe, test, expect, afterAll } from "bun:test";
 import { createEnsPublicClient } from "@ensdomains/ensjs";
 import { http, getAddress } from "viem";
-import { mainnet } from "viem/chains";
+import { mainnet, sepolia } from "viem/chains";
 import { writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CID } from "multiformats/cid";
 
 import {
+  getNetwork,
   getTestCasesByCategory,
   type TestResult,
   type LibraryResults,
@@ -22,13 +23,15 @@ if (!RPC_URL) {
   throw new Error("RPC_URL environment variable is required");
 }
 
+const chain = getNetwork() === "sepolia" ? sepolia : mainnet;
+
 const client = createEnsPublicClient({
   // ensjs v3 requires the registry in the chain contract map; recent viem
-  // mainnet definitions omit it even though the contract is still deployed.
+  // chain definitions omit it even though the contract is still deployed.
   chain: {
-    ...mainnet,
+    ...chain,
     contracts: {
-      ...mainnet.contracts,
+      ...chain.contracts,
       ensRegistry: {
         address: "0x00000000000C2E074eC69A0dFb2997BA6C7d2e1e",
       },

@@ -36,6 +36,7 @@
     "category": "forward",
     "description": "Resolution of an onchain wildcard ETH address",
     "status": "ready",
+    "pendingSetupOn": ["sepolia"],
     "input": {
       "name": "moo331.nft-owner.eth"
     },
@@ -52,6 +53,7 @@
     "category": "forward",
     "description": "Resolution of an offchain address (ETH) via CCIP-Read",
     "status": "ready",
+    "pendingSetupOn": ["sepolia"],
     "input": {
       "name": "test.offchaindemo.eth"
     },
@@ -84,6 +86,7 @@
     "category": "forward",
     "description": "Resolution of an offchain text record",
     "status": "ready",
+    "pendingSetupOn": ["sepolia"],
     "input": {
       "name": "test.offchaindemo.eth"
     },
@@ -128,6 +131,7 @@
     "category": "reverse",
     "description": "Reverse resolution of an ETH address to an L1 primary name",
     "status": "ready",
+    "pendingSetupOn": ["sepolia"],
     "input": {
       "address": "0xeE9eeaAB0Bb7D9B969D701f6f8212609EDeA252E"
     },
@@ -142,6 +146,7 @@
     "category": "reverse",
     "description": "Reverse resolution of a Base address to an L2 primary name",
     "status": "ready",
+    "pendingSetupOn": ["sepolia"],
     "input": {
       "address": "0xa66E90D515F576f49Af2dF40952476D56F72A420",
       "chainId": 8453
@@ -159,6 +164,7 @@
     "category": "forward",
     "description": "Resolution of an offchain DNS name via CCIP-Read",
     "status": "ready",
+    "pendingSetupOn": ["sepolia"],
     "input": {
       "name": "pokersback.com"
     },

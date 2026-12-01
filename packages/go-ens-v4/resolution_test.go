@@ -31,13 +31,15 @@ type libraryResults struct {
 }
 
 type testCase struct {
-	ID       string          `json:"id"`
-	Category string          `json:"category"`
-	Status   string          `json:"status"`
-	Method   string          `json:"method"`
-	Input    input           `json:"input"`
-	Expected expected        `json:"expected"`
-	Params   json.RawMessage `json:"params"`
+	ID       string `json:"id"`
+	Category string `json:"category"`
+	Status   string `json:"status"`
+	// Networks where the case counts as "pending-setup" despite status "ready"
+	PendingSetupOn []string        `json:"pendingSetupOn"`
+	Method         string          `json:"method"`
+	Input          input           `json:"input"`
+	Expected       expected        `json:"expected"`
+	Params         json.RawMessage `json:"params"`
 }
 
 type input struct {
@@ -75,6 +77,23 @@ func loadRPCURL() string {
 	panic("RPC_URL environment variable is required")
 }
 
+// network is the network under test, from the NETWORK env var (default "mainnet").
+func network() string {
+	if n := strings.ToLower(os.Getenv("NETWORK")); n != "" {
+		return n
+	}
+	return "mainnet"
+}
+
+func (c testCase) pendingOn(network string) bool {
+	for _, n := range c.PendingSetupOn {
+		if n == network {
+			return true
+		}
+	}
+	return false
+}
+
 func loadReadyCases(category string) []testCase {
 	path := filepath.Join(rootDir(), "test-cases.json")
 	data, err := os.ReadFile(path)
@@ -88,7 +107,7 @@ func loadReadyCases(category string) []testCase {
 
 	out := make([]testCase, 0)
 	for _, c := range cases {
-		if c.Status != "ready" || c.Category != category {
+		if c.Status != "ready" || c.pendingOn(network()) || c.Category != category {
 			continue
 		}
 		out = append(out, c)

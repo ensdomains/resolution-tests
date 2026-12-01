@@ -313,8 +313,16 @@ public class ResolutionTests : IAsyncLifetime
     private static string RootDir() =>
         Path.GetFullPath(Path.Combine(PackageDir(), "..", ".."));
 
+    // Network under test, from the NETWORK env var (default "mainnet")
+    private static string Network()
+    {
+        var network = Environment.GetEnvironmentVariable("NETWORK");
+        return string.IsNullOrEmpty(network) ? "mainnet" : network.ToLowerInvariant();
+    }
+
     private static IEnumerable<TestCase> LoadReadyCases(string category)
     {
+        var network = Network();
         var path = Path.Combine(RootDir(), "test-cases.json");
         var json = File.ReadAllText(path);
         var cases = JsonSerializer.Deserialize<List<TestCase>>(json, JsonOptions)
@@ -322,6 +330,7 @@ public class ResolutionTests : IAsyncLifetime
 
         return cases.Where(c =>
             c.Status == "ready"
+            && !c.PendingSetupOn.Contains(network)
             && c.Category == category);
     }
 
@@ -405,6 +414,8 @@ public class ResolutionTests : IAsyncLifetime
         public string Id { get; set; } = "";
         public string Category { get; set; } = "";
         public string Status { get; set; } = "";
+        // Networks where the case counts as "pending-setup" despite status "ready"
+        public List<string> PendingSetupOn { get; set; } = new();
         public string Method { get; set; } = "";
         public TestCaseInput Input { get; set; } = new();
         public TestCaseExpected Expected { get; set; } = new();

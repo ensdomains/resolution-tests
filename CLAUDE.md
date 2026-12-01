@@ -19,6 +19,7 @@ Comprehensive test suite for ENS name resolution across multiple programming lan
 bun install                 # Install all workspace dependencies
 bun run test                # Run all tests (outputs feature table to results/latest.md)
 bun run test:typescript     # Run TypeScript tests only
+bun run test:sepolia        # Run all tests against Sepolia (outputs results/sepolia.md)
 
 # Contracts (Foundry)
 forge build                 # Build contracts
@@ -64,7 +65,10 @@ import {
 
 - `ready` - Test case is configured and can be run
 - `pending-setup` - Needs contract/infrastructure configuration
+- `pendingSetupOn: ["sepolia"]` - Ready, but treated as `pending-setup` on the listed networks. Use `getCaseStatus()` / `getReadyTestCases()` rather than reading `status` directly; non-TS packages implement the same check.
 
 ## Environment
 
 - `RPC_URL` - Required, Ethereum mainnet RPC endpoint
+- `SEPOLIA_RPC_URL` - Sepolia RPC endpoint for `--network sepolia` (falls back to `RPC_URL`)
+- `NETWORK` - `mainnet` (default) or `sepolia`; set by the runner for every package. TS packages pick their chain with `getNetwork()`

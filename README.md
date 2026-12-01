@@ -128,9 +128,23 @@ bun run test
 # Run tests for specific language
 bun run test:typescript
 bun run test:csharp
+
+# Run against Sepolia (uses SEPOLIA_RPC_URL, falling back to RPC_URL)
+bun run test:sepolia
+bun run test typescript --network sepolia
 ```
 
-After tests complete, a feature support table is displayed showing pass/fail status for each test case across all libraries. Results are automatically saved to `results/latest.md`.
+After tests complete, a feature support table is displayed showing pass/fail status for each test case across all libraries. Results are automatically saved to `results/latest.md` (mainnet) or `results/sepolia.md` (Sepolia).
+
+### Networks
+
+The suite runs against mainnet by default and against Sepolia with `--network sepolia` (or `NETWORK=sepolia`). The runner checks that the RPC URL's chain ID matches the network and passes `NETWORK` to every package.
+
+`integration-tests.eth` and its subnames are set up the same way on both networks (same records and ENSv2 layout), so those cases share one definition. Cases that rely on names outside `integration-tests.eth` list the networks where they are not set up yet in `pendingSetupOn`; on those networks they are treated as `pending-setup` and skipped:
+
+```json
+{ "id": "forward-wildcard", "status": "ready", "pendingSetupOn": ["sepolia"], ... }
+```
 
 ### Adding a New TypeScript Library
 

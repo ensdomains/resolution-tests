@@ -2,7 +2,8 @@ import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
-import type { TestCase, LibraryResults } from "../shared/types";
+import type { TestCase, LibraryResults, Network } from "../shared/types";
+import { getCaseStatus, getResultsNetwork, parseNetworkArgs } from "../shared";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
@@ -12,7 +13,8 @@ interface PackageResults {
   data: LibraryResults & { runFailed?: boolean };
 }
 
-function loadPackageResults(): PackageResults[] {
+// Only results produced on `network` are aggregated; others are left out (not tested)
+function loadPackageResults(network: Network): PackageResults[] {
   const packagesDir = join(ROOT, "packages");
   const results: PackageResults[] = [];
 
@@ -24,7 +26,9 @@ function loadPackageResults(): PackageResults[] {
     const resultsPath = join(packagesDir, pkg, "results.json");
     if (existsSync(resultsPath)) {
       const content = readFileSync(resultsPath, "utf-8");
-      results.push({ name: pkg, data: JSON.parse(content) as LibraryResults });
+      const data = JSON.parse(content) as LibraryResults;
+      if (getResultsNetwork(data) !== network) continue;
+      results.push({ name: pkg, data });
     }
   }
 
@@ -40,12 +44,14 @@ function loadTestCases(): TestCase[] {
 
 function generateMarkdown(
   testCases: TestCase[],
-  packages: PackageResults[]
+  packages: PackageResults[],
+  network: Network
 ): string {
-  const readyCases = testCases.filter((tc) => tc.status === "ready");
+  const readyCases = testCases.filter((tc) => getCaseStatus(tc, network) === "ready");
   const lines: string[] = [];
 
   lines.push("# ENS Resolution Test Results\n");
+  lines.push(`Network: ${network}\n`);
   lines.push(`Generated: ${new Date().toISOString()}\n`);
   lines.push("## Feature Support\n");
   lines.push(
@@ -98,9 +104,10 @@ function generateMarkdown(
 
 function generateCSV(
   testCases: TestCase[],
-  packages: PackageResults[]
+  packages: PackageResults[],
+  network: Network
 ): string {
-  const readyCases = testCases.filter((tc) => tc.status === "ready");
+  const readyCases = testCases.filter((tc) => getCaseStatus(tc, network) === "ready");
   let csv = "test_case," + packages.map((p) => p.name).join(",") + "\n";
 
   for (const testCase of readyCases) {
@@ -128,9 +135,19 @@ function generateCSV(
 }
 
 function main() {
-  console.log("Aggregating test results...\n");
+  let network: Network;
+  try {
+    const parsed = parseNetworkArgs(process.argv.slice(2));
+    if (parsed.rest.length > 0) throw new Error(`Unexpected arguments: ${parsed.rest.join(" ")}`);
+    network = parsed.network;
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exit(1);
+  }
+  const base = network === "mainnet" ? "latest" : network;
+  console.log(`Aggregating test results (${network})...\n`);
 
-  const packages = loadPackageResults();
+  const packages = loadPackageResults(network);
   console.log(`Found ${packages.length} results file(s):`);
   packages.forEach((p) => console.log(`  - ${p.name}`));
 
@@ -141,21 +158,21 @@ function main() {
 
   const testCases = loadTestCases();
 
-  const markdown = generateMarkdown(testCases, packages);
-  const csv = generateCSV(testCases, packages);
+  const markdown = generateMarkdown(testCases, packages, network);
+  const csv = generateCSV(testCases, packages, network);
 
   const resultsDir = join(ROOT, "results");
-  const mdPath = join(resultsDir, "latest.md");
+  const mdPath = join(resultsDir, `${base}.md`);
   writeFileSync(mdPath, markdown);
-  writeFileSync(join(resultsDir, "latest.csv"), csv);
+  writeFileSync(join(resultsDir, `${base}.csv`), csv);
   spawnSync("bunx", ["--no-install", "prettier", "--write", mdPath], {
     cwd: ROOT,
     stdio: "ignore",
   });
 
   console.log("\nResults written to:");
-  console.log("  - results/latest.md");
-  console.log("  - results/latest.csv");
+  console.log(`  - results/${base}.md`);
+  console.log(`  - results/${base}.csv`);
 
   // Also print markdown to stdout for CI
   console.log("\n" + "=".repeat(60) + "\n");

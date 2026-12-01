@@ -1,75 +1,75 @@
 {
-  "timestamp": "2026-08-09T19:54:09.095Z",
+  "timestamp": "2026-12-01T22:54:34.776Z",
   "results": [
     {
       "caseId": "universal-resolver",
       "passed": true,
       "actual": "0x2222222222222222222222222222222222222222",
       "error": null,
-      "durationMs": 1169
+      "durationMs": 699
     },
     {
       "caseId": "forward-base-onchain",
       "passed": true,
       "actual": "0xa66E90D515F576f49Af2dF40952476D56F72A420",
       "error": null,
-      "durationMs": 667
+      "durationMs": 151
     },
     {
       "caseId": "forward-wildcard",
-      "passed": true,
-      "actual": "0x51050ec063d393217B436747617aD1C2285Aeeee",
-      "error": null,
-      "durationMs": 666
+      "passed": false,
+      "actual": null,
+      "error": "cannot slice beyond data bounds (buffer=0x, length=0, offset=4, code=BUFFER_OVERRUN, version=6.17.0)",
+      "durationMs": 136
     },
     {
       "caseId": "forward-eth-offchain",
       "passed": true,
       "actual": "0x779981590E7Ccc0CFAe8040Ce7151324747cDb97",
       "error": null,
-      "durationMs": 1435
+      "durationMs": 492
     },
     {
       "caseId": "forward-text-onchain",
       "passed": true,
       "actual": "https://raw.githubusercontent.com/ensdomains/resolution-tests/refs/heads/main/assets/avatar.svg",
       "error": null,
-      "durationMs": 655
+      "durationMs": 136
     },
     {
       "caseId": "forward-text-offchain",
       "passed": true,
       "actual": "asdflkjasdflkjasdf",
       "error": null,
-      "durationMs": 1239
+      "durationMs": 563
     },
     {
       "caseId": "forward-contenthash",
       "passed": true,
       "actual": "ipfs://Qmaisz6NMhDB51cCvNWa1GMS7LU1pAxdF4Ld6Ft9kZEP2a",
       "error": null,
-      "durationMs": 780
+      "durationMs": 129
     },
     {
       "caseId": "forward-dns-offchain",
-      "passed": true,
-      "actual": "0x534631Bcf33BDb069fB20A93d2fdb9e4D4dD42CF",
-      "error": null,
-      "durationMs": 947
+      "passed": false,
+      "actual": null,
+      "error": "Expected 0x534631Bcf33BDb069fB20A93d2fdb9e4D4dD42CF, got null",
+      "durationMs": 366
     },
     {
       "caseId": "reverse-universal-resolver",
       "passed": true,
       "actual": "ur-reverse.integration-tests.eth",
       "error": null,
-      "durationMs": 434
+      "durationMs": 84
     },
     {
       "caseId": "reverse-eth",
       "passed": true,
       "actual": "devrel.enslabs.eth",
       "error": null,
-      "durationMs": 438
+      "durationMs": 123
     }
   ]
 }

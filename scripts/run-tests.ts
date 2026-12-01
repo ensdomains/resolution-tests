@@ -2,7 +2,8 @@ import { readdirSync, existsSync, readFileSync, writeFileSync, rmSync } from "no
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
-import type { TestCase, LibraryResults } from "../shared/types";
+import type { TestCase, LibraryResults, Network } from "../shared/types";
+import { NETWORK_CHAIN_IDS, getCaseStatus, getResultsNetwork, parseNetworkArgs } from "../shared";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
@@ -99,7 +100,7 @@ function resolvePythonCommand(pkgPath: string): { command: string; args: string[
   return { command: venvPython, args: ["-m", "pytest", "-v", "--tb=short"] };
 }
 
-function runTests(pkg: PackageInfo): boolean {
+function runTests(pkg: PackageInfo, env: NodeJS.ProcessEnv): boolean {
   console.log(`\n${"=".repeat(60)}`);
   console.log(`Running tests for ${pkg.name} (${pkg.language})`);
   console.log("=".repeat(60));
@@ -151,10 +152,20 @@ function runTests(pkg: PackageInfo): boolean {
   const result = spawnSync(command, args, {
     cwd: pkg.path,
     stdio: "inherit",
-    env: process.env,
+    env,
   });
 
+  stampNetwork(pkg.path, env.NETWORK as Network);
   return result.status === 0;
+}
+
+// Record which network a package's results.json came from, so a later run on another
+// network never scores it (packages write results.json without knowing the network)
+function stampNetwork(pkgPath: string, network: Network) {
+  const resultsPath = join(pkgPath, "results.json");
+  if (!existsSync(resultsPath)) return;
+  const data = JSON.parse(readFileSync(resultsPath, "utf-8")) as LibraryResults;
+  writeFileSync(resultsPath, JSON.stringify({ ...data, network }, null, 2) + "\n");
 }
 
 function loadTestCases(): TestCase[] {
@@ -166,30 +177,33 @@ function loadTestCases(): TestCase[] {
 
 type LibraryRunResults = LibraryResults & { runFailed?: boolean };
 
-function loadLibraryResults(pkgPath: string): LibraryRunResults | null {
+// Results from another network (e.g. packages skipped by a language filter) count as not tested
+function loadLibraryResults(pkgPath: string, network: Network): LibraryRunResults | null {
   const resultsPath = join(pkgPath, "results.json");
   if (!existsSync(resultsPath)) {
     return null;
   }
   const content = readFileSync(resultsPath, "utf-8");
-  return JSON.parse(content) as LibraryRunResults;
+  const results = JSON.parse(content) as LibraryRunResults;
+  return getResultsNetwork(results) === network ? results : null;
 }
 
 function generateFeatureTable(
   packages: PackageInfo[],
   testCases: TestCase[],
-  failedPackages: ReadonlySet<string>
+  failedPackages: ReadonlySet<string>,
+  network: Network
 ): { console: string; markdown: string } {
   // Load results for each package
   const allResults: { pkg: PackageInfo; results: LibraryRunResults | null; runFailed: boolean }[] = [];
   for (const pkg of packages) {
-    const results = loadLibraryResults(pkg.path);
+    const results = loadLibraryResults(pkg.path, network);
     const runFailed = results?.runFailed === true || (failedPackages.has(pkg.name) && !results);
     allResults.push({ pkg, results, runFailed });
   }
 
-  // Filter to only "ready" test cases
-  const readyCases = testCases.filter((tc) => tc.status === "ready");
+  // Filter to only test cases that are "ready" on this network
+  const readyCases = testCases.filter((tc) => getCaseStatus(tc, network) === "ready");
 
   // Calculate column widths for console output
   const idWidth = Math.max(
@@ -213,6 +227,7 @@ function generateFeatureTable(
 
   // Markdown header
   mdLines.push("# ENS Resolution Test Results\n");
+  mdLines.push(`Network: ${network}\n`);
   mdLines.push(`Generated: ${new Date().toISOString()}\n`);
   mdLines.push("## Feature Support\n");
   mdLines.push(
@@ -284,12 +299,59 @@ function generateFeatureTable(
   };
 }
 
-function main() {
-  const args = process.argv.slice(2);
-  const filterLanguage = args[0];
+function parseArgs(argv: string[]): { filterLanguage?: string; network: Network } {
+  try {
+    const { network, rest } = parseNetworkArgs(argv);
+    if (rest.length > 1) throw new Error(`Unexpected arguments: ${rest.join(" ")}`);
+    return { filterLanguage: rest[0], network };
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exit(1);
+  }
+}
+
+// Sepolia uses SEPOLIA_RPC_URL when set, so one .env can hold both endpoints
+function resolveRpcUrl(network: Network): string {
+  const rpcUrl =
+    (network === "sepolia" ? process.env.SEPOLIA_RPC_URL : undefined) || process.env.RPC_URL;
+  if (!rpcUrl) {
+    console.error(
+      network === "sepolia"
+        ? "SEPOLIA_RPC_URL (or RPC_URL) environment variable is required"
+        : "RPC_URL environment variable is required"
+    );
+    process.exit(1);
+  }
+  return rpcUrl;
+}
+
+async function assertChainId(rpcUrl: string, network: Network) {
+  const response = await fetch(rpcUrl, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_chainId", params: [] }),
+  });
+  const { result } = (await response.json()) as { result?: string };
+  const chainId = result ? Number(BigInt(result)) : NaN;
+  if (chainId !== NETWORK_CHAIN_IDS[network]) {
+    console.error(
+      `RPC URL for ${network} returned chain ID ${chainId}, expected ${NETWORK_CHAIN_IDS[network]}`
+    );
+    process.exit(1);
+  }
+}
+
+// Mainnet keeps the historical results/latest.md; other networks get results/<network>.md
+function resultsFileBase(network: Network): string {
+  return network === "mainnet" ? "latest" : network;
+}
+
+async function main() {
+  const { filterLanguage, network } = parseArgs(process.argv.slice(2));
 
   console.log("ENS Resolution Tests Runner");
   console.log("===========================\n");
+  console.log(`Network: ${network}\n`);
 
   const packages = discoverPackages(filterLanguage);
 
@@ -301,40 +363,46 @@ function main() {
     process.exit(0);
   }
 
+  const rpcUrl = resolveRpcUrl(network);
+  await assertChainId(rpcUrl, network);
+  const env = { ...process.env, NETWORK: network, RPC_URL: rpcUrl };
+
   console.log(`Found ${packages.length} package(s) to test:`);
   packages.forEach((p) => console.log(`  - ${p.name} (${p.language})`));
 
   const results: { pkg: PackageInfo; passed: boolean }[] = [];
 
   for (const pkg of packages) {
-    const passed = runTests(pkg);
+    const passed = runTests(pkg, env);
     results.push({ pkg, passed });
   }
 
   // Summary — always include every library so filtered runs
   // (e.g. test:python) don't wipe other columns from the table
   console.log(`\n${"=".repeat(60)}`);
-  console.log("FEATURE SUPPORT TABLE");
+  console.log(`FEATURE SUPPORT TABLE (${network})`);
   console.log("=".repeat(60));
 
   const testCases = loadTestCases();
   const failedPackages = new Set(results.filter((r) => !r.passed).map((r) => r.pkg.name));
-  const featureTable = generateFeatureTable(discoverPackages(), testCases, failedPackages);
+  const featureTable = generateFeatureTable(discoverPackages(), testCases, failedPackages, network);
 
   console.log(featureTable.console);
   console.log("\nLegend: ✅ Pass | ❌ Fail | - Not tested | RUN FAILED: setup or tests failed");
 
-  // Save markdown to results/latest.md
-  const resultsPath = join(ROOT, "results", "latest.md");
+  const resultsFile = `results/${resultsFileBase(network)}.md`;
+  const resultsPath = join(ROOT, resultsFile);
   writeFileSync(resultsPath, featureTable.markdown);
   spawnSync("bunx", ["--no-install", "prettier", "--write", resultsPath], {
     cwd: ROOT,
     stdio: "ignore",
   });
-  console.log(`\nResults saved to: results/latest.md`);
+  console.log(`\nResults saved to: ${resultsFile}`);
 
   const failed = results.filter((r) => !r.passed).length;
   process.exit(failed > 0 ? 1 : 0);
 }
 
-main();
+if (import.meta.main) {
+  await main();
+}

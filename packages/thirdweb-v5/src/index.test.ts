@@ -10,6 +10,8 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
+  NETWORK_CHAIN_IDS,
+  getNetwork,
   getTestCasesByCategory,
   type TestResult,
   type LibraryResults,
@@ -27,7 +29,7 @@ const RPC_URL = process.env.RPC_URL;
 if (!RPC_URL) {
   throw new Error("RPC_URL environment variable is required");
 }
-const mainnet = defineChain({ id: 1, rpc: RPC_URL });
+const l1 = defineChain({ id: NETWORK_CHAIN_IDS[getNetwork()], rpc: RPC_URL });
 
 function recordResult(
   caseId: string,
@@ -110,7 +112,7 @@ describe("ENS Resolution Tests - thirdweb v5", () => {
             const result = await resolveAddress({
               client,
               name: testCase.input.name!,
-              resolverChain: mainnet,
+              resolverChain: l1,
             });
             if (result) {
               actual = getAddress(result);
@@ -122,7 +124,7 @@ describe("ENS Resolution Tests - thirdweb v5", () => {
                 client,
                 name: testCase.input.name!,
                 key,
-                resolverChain: mainnet,
+                resolverChain: l1,
               })) ?? null;
           }
 
@@ -166,7 +168,7 @@ describe("ENS Resolution Tests - thirdweb v5", () => {
             actual = await resolveName({
               client,
               address: testCase.input.address as `0x${string}`,
-              resolverChain: mainnet,
+              resolverChain: l1,
             });
           }
 

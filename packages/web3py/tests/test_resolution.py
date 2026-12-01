@@ -22,6 +22,12 @@ TEST_CASES_PATH = ROOT_DIR / "test-cases.json"
 # Methods without a public web3.py ENS API (or known unsupported)
 UNSUPPORTED_METHODS = {"contenthash", "reverse-l2"}
 
+# Network under test, from the NETWORK env var (default "mainnet")
+NETWORK_CHAIN_IDS = {"mainnet": 1, "sepolia": 11155111}
+NETWORK = os.environ.get("NETWORK", "mainnet").lower()
+if NETWORK not in NETWORK_CHAIN_IDS:
+    raise RuntimeError(f"Unsupported NETWORK {NETWORK!r} (expected mainnet or sepolia)")
+
 
 def _load_rpc_url() -> str:
     rpc_url = os.environ.get("RPC_URL")
@@ -47,6 +53,7 @@ def _load_test_cases(category: str) -> list[dict[str, Any]]:
         case
         for case in cases
         if case["status"] == "ready"
+        and NETWORK not in case.get("pendingSetupOn", [])
         and case["category"] == category
         and case["method"] not in UNSUPPORTED_METHODS
     ]
@@ -56,8 +63,11 @@ def _load_test_cases(category: str) -> list[dict[str, Any]]:
 def ens() -> ENS:
     w3 = Web3(Web3.HTTPProvider(_load_rpc_url()))
     chain_id = w3.eth.chain_id
-    if chain_id != 1:
-        raise RuntimeError(f"RPC_URL must target Ethereum mainnet (chain ID 1), got {chain_id}")
+    expected_chain_id = NETWORK_CHAIN_IDS[NETWORK]
+    if chain_id != expected_chain_id:
+        raise RuntimeError(
+            f"RPC_URL must target {NETWORK} (chain ID {expected_chain_id}), got {chain_id}"
+        )
     return ENS.from_web3(w3)
 
 

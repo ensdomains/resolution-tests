@@ -27,6 +27,9 @@ struct TestCase {
     id: String,
     category: String,
     status: String,
+    /// Networks where the case counts as "pending-setup" despite status "ready"
+    #[serde(default, rename = "pendingSetupOn")]
+    pending_setup_on: Vec<String>,
     method: String,
     input: Input,
     expected: Expected,
@@ -64,13 +67,24 @@ fn load_rpc_url() -> String {
         .expect("RPC_URL environment variable is required")
 }
 
+/// Network under test, from the NETWORK env var (default "mainnet")
+fn network() -> String {
+    env::var("NETWORK")
+        .ok()
+        .filter(|n| !n.is_empty())
+        .map(|n| n.to_lowercase())
+        .unwrap_or_else(|| "mainnet".to_string())
+}
+
 fn load_ready_cases(category: &str) -> Vec<TestCase> {
+    let network = network();
     let path = root_dir().join("test-cases.json");
     let cases: Vec<TestCase> = serde_json::from_str(&fs::read_to_string(path).unwrap()).unwrap();
     cases
         .into_iter()
         .filter(|c| {
             c.status == "ready"
+                && !c.pending_setup_on.contains(&network)
                 && c.category == category
                 && !UNSUPPORTED_METHODS.contains(&c.method.as_str())
         })
