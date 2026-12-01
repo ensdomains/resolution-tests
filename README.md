@@ -66,7 +66,7 @@ Custom resolvers are deployed to test specific resolution scenarios.
 
 | Name               | Chain            | Address                                    | Notes |
 | ------------------ | ---------------- | ------------------------------------------ | ----- |
-| URTestResolver.sol | Mainnet, Sepolia | 0x2Bb00420fc75aDf5A68F3d657348e01bA2fc708e | ENSv2-aware build (CREATE2, same address on both chains) |
+| URTestResolver.sol | Mainnet, Sepolia | 0x2Bb00420fc75aDf5A68F3d657348e01bA2fc708e | ENSv2-aware build |
 | URTestResolver.sol | Mainnet          | 0x1c7B2739AaA9ea0Fc79deB45e0Bb25A1fbb058df | pre-ENSv2 build: rejects `ENSV1Resolver`, so `reverse(0x3AF5…)` answers `v1-reverse.…` |
 | URTestResolver.sol | Sepolia          | 0x0887c5f652e81b8fb95359b04058a14b0fd0a9a9 | pre-ENSv2 build, same caveat |
 
@@ -82,15 +82,16 @@ Resolver path. Under ENSv2 that path has two shapes:
 
 The constructor therefore takes a list of trusted mirror senders. The deploy script passes both chains'
 `ENSV1Resolver` (`0x394D…c398` on mainnet, `0x322B…9Cb0` on Sepolia; each has no code on the other chain), so the
-CREATE2 deployment has the same address on both chains.
+resolver has the same address on both chains.
 
 ```bash
+# Sign in the browser: run https://github.com/gskril/browser-rpc (or Foundry's browser wallet) on localhost:8545
 source .env
-# 1. deploy through the deterministic CREATE2 deployer (any funded key, any chain)
-forge script contracts/script/URTestResolver.s.sol:ResolverScript --rpc-url "$RPC_URL" --broadcast --private-key "$PRIVATE_KEY"
+# 1. deploy (any funded account, any chain)
+forge script contracts/script/URTestResolver.s.sol:ResolverScript --rpc-url http://localhost:8545 --broadcast --unlocked --sender ${DEPLOYER_ADDRESS}
 
 # 2. the reverse case: <0x3AF5…Cbed>.addr.reverse is a v1 node owned by the EOA 0x3AF5…Cbed itself
-cast send --rpc-url "$RPC_URL" --private-key <key of 0x3AF5…Cbed> 0x00000000000C2E074eC69A0dFb2997BA6C7d2e1e \
+cast send --rpc-url http://localhost:8545 --unlocked --from 0x3AF5CFc7C7f29Da9d7758339b8eaB6a78550Cbed 0x00000000000C2E074eC69A0dFb2997BA6C7d2e1e \
   'setResolver(bytes32,address)' $(cast namehash 3af5cfc7c7f29da9d7758339b8eab6a78550cbed.addr.reverse) 0x2Bb00420fc75aDf5A68F3d657348e01bA2fc708e
 ```
 
