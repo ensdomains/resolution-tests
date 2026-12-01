@@ -64,11 +64,9 @@ The following libraries and versions are not currently covered by this suite:
 
 Custom resolvers are deployed to test specific resolution scenarios.
 
-| Name               | Chain            | Address                                    | Notes |
-| ------------------ | ---------------- | ------------------------------------------ | ----- |
-| URTestResolver.sol | Mainnet, Sepolia | 0x2Bb00420fc75aDf5A68F3d657348e01bA2fc708e | ENSv2-aware build |
-| URTestResolver.sol | Mainnet          | 0x1c7B2739AaA9ea0Fc79deB45e0Bb25A1fbb058df | pre-ENSv2 build: rejects `ENSV1Resolver`, so `reverse(0x3AF5…)` answers `v1-reverse.…` |
-| URTestResolver.sol | Sepolia          | 0x0887c5f652e81b8fb95359b04058a14b0fd0a9a9 | pre-ENSv2 build, same caveat |
+| Name               | Chain            | Address                                    |
+| ------------------ | ---------------- | ------------------------------------------ |
+| URTestResolver.sol | Mainnet, Sepolia | 0x2Bb00420fc75aDf5A68F3d657348e01bA2fc708e |
 
 ### `URTestResolver` under ENSv2
 
