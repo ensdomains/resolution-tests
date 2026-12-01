@@ -12,15 +12,45 @@ export const NETWORK_CHAIN_IDS: Record<Network, number> = {
   sepolia: 11155111,
 };
 
-// The network under test, from the NETWORK env var (default "mainnet")
-export function getNetwork(): Network {
-  const network = (process.env.NETWORK ?? "mainnet").toLowerCase();
-  if (!(network in NETWORK_CHAIN_IDS)) {
+export function isNetwork(value: string): value is Network {
+  return Object.hasOwn(NETWORK_CHAIN_IDS, value);
+}
+
+function toNetwork(value: string): Network {
+  const network = value.toLowerCase();
+  if (!isNetwork(network)) {
     throw new Error(
-      `Unsupported NETWORK "${network}" (expected ${Object.keys(NETWORK_CHAIN_IDS).join(" or ")})`
+      `Unsupported network "${value}" (expected ${Object.keys(NETWORK_CHAIN_IDS).join(" or ")})`
     );
   }
-  return network as Network;
+  return network;
+}
+
+// The network under test, from the NETWORK env var (default "mainnet")
+export function getNetwork(): Network {
+  return toNetwork(process.env.NETWORK || "mainnet");
+}
+
+// Parse `--network <name>` / `--network=<name>` (falling back to NETWORK); other args are returned as-is
+export function parseNetworkArgs(argv: string[]): { network: Network; rest: string[] } {
+  let value = process.env.NETWORK || "mainnet";
+  const rest: string[] = [];
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg === "--network") {
+      value = argv[++i] ?? "";
+    } else if (arg.startsWith("--network=")) {
+      value = arg.slice("--network=".length);
+    } else {
+      rest.push(arg);
+    }
+  }
+  return { network: toNetwork(value), rest };
+}
+
+// Network a package's results.json was produced on (files written before stamping count as mainnet)
+export function getResultsNetwork(results: { network?: string }): string {
+  return results.network ?? "mainnet";
 }
 
 // Load test cases from the root test-cases.json

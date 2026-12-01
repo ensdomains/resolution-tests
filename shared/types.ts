@@ -39,6 +39,8 @@ export interface TestResult {
 // Library results output format
 export interface LibraryResults {
   timestamp: string;
+  // Network the results were produced on; stamped by the runner (missing = "mainnet")
+  network?: Network;
   results: TestResult[];
 }
 

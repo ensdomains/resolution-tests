@@ -3,7 +3,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import type { TestCase, LibraryResults, Network } from "../shared/types";
-import { getCaseStatus, getNetwork } from "../shared";
+import { getCaseStatus, getResultsNetwork, parseNetworkArgs } from "../shared";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
@@ -13,7 +13,8 @@ interface PackageResults {
   data: LibraryResults & { runFailed?: boolean };
 }
 
-function loadPackageResults(): PackageResults[] {
+// Only results produced on `network` are aggregated; others are left out (not tested)
+function loadPackageResults(network: Network): PackageResults[] {
   const packagesDir = join(ROOT, "packages");
   const results: PackageResults[] = [];
 
@@ -25,7 +26,9 @@ function loadPackageResults(): PackageResults[] {
     const resultsPath = join(packagesDir, pkg, "results.json");
     if (existsSync(resultsPath)) {
       const content = readFileSync(resultsPath, "utf-8");
-      results.push({ name: pkg, data: JSON.parse(content) as LibraryResults });
+      const data = JSON.parse(content) as LibraryResults;
+      if (getResultsNetwork(data) !== network) continue;
+      results.push({ name: pkg, data });
     }
   }
 
@@ -132,12 +135,19 @@ function generateCSV(
 }
 
 function main() {
-  // Package results.json files hold the last run only; set NETWORK to the network that run used.
-  const network = getNetwork();
+  let network: Network;
+  try {
+    const parsed = parseNetworkArgs(process.argv.slice(2));
+    if (parsed.rest.length > 0) throw new Error(`Unexpected arguments: ${parsed.rest.join(" ")}`);
+    network = parsed.network;
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exit(1);
+  }
   const base = network === "mainnet" ? "latest" : network;
   console.log(`Aggregating test results (${network})...\n`);
 
-  const packages = loadPackageResults();
+  const packages = loadPackageResults(network);
   console.log(`Found ${packages.length} results file(s):`);
   packages.forEach((p) => console.log(`  - ${p.name}`));
 

@@ -3,7 +3,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import type { TestCase, LibraryResults, Network } from "../shared/types";
-import { NETWORK_CHAIN_IDS, getCaseStatus } from "../shared";
+import { NETWORK_CHAIN_IDS, getCaseStatus, getResultsNetwork, parseNetworkArgs } from "../shared";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
@@ -155,7 +155,17 @@ function runTests(pkg: PackageInfo, env: NodeJS.ProcessEnv): boolean {
     env,
   });
 
+  stampNetwork(pkg.path, env.NETWORK as Network);
   return result.status === 0;
+}
+
+// Record which network a package's results.json came from, so a later run on another
+// network never scores it (packages write results.json without knowing the network)
+function stampNetwork(pkgPath: string, network: Network) {
+  const resultsPath = join(pkgPath, "results.json");
+  if (!existsSync(resultsPath)) return;
+  const data = JSON.parse(readFileSync(resultsPath, "utf-8")) as LibraryResults;
+  writeFileSync(resultsPath, JSON.stringify({ ...data, network }, null, 2) + "\n");
 }
 
 function loadTestCases(): TestCase[] {
@@ -167,13 +177,15 @@ function loadTestCases(): TestCase[] {
 
 type LibraryRunResults = LibraryResults & { runFailed?: boolean };
 
-function loadLibraryResults(pkgPath: string): LibraryRunResults | null {
+// Results from another network (e.g. packages skipped by a language filter) count as not tested
+function loadLibraryResults(pkgPath: string, network: Network): LibraryRunResults | null {
   const resultsPath = join(pkgPath, "results.json");
   if (!existsSync(resultsPath)) {
     return null;
   }
   const content = readFileSync(resultsPath, "utf-8");
-  return JSON.parse(content) as LibraryRunResults;
+  const results = JSON.parse(content) as LibraryRunResults;
+  return getResultsNetwork(results) === network ? results : null;
 }
 
 function generateFeatureTable(
@@ -185,7 +197,7 @@ function generateFeatureTable(
   // Load results for each package
   const allResults: { pkg: PackageInfo; results: LibraryRunResults | null; runFailed: boolean }[] = [];
   for (const pkg of packages) {
-    const results = loadLibraryResults(pkg.path);
+    const results = loadLibraryResults(pkg.path, network);
     const runFailed = results?.runFailed === true || (failedPackages.has(pkg.name) && !results);
     allResults.push({ pkg, results, runFailed });
   }
@@ -288,25 +300,14 @@ function generateFeatureTable(
 }
 
 function parseArgs(argv: string[]): { filterLanguage?: string; network: Network } {
-  let filterLanguage: string | undefined;
-  let network = (process.env.NETWORK ?? "mainnet").toLowerCase();
-  for (let i = 0; i < argv.length; i++) {
-    const arg = argv[i];
-    if (arg === "--network") {
-      network = (argv[++i] ?? "").toLowerCase();
-    } else if (arg.startsWith("--network=")) {
-      network = arg.slice("--network=".length).toLowerCase();
-    } else {
-      filterLanguage = arg;
-    }
-  }
-  if (!(network in NETWORK_CHAIN_IDS)) {
-    console.error(
-      `Unsupported network "${network}" (expected ${Object.keys(NETWORK_CHAIN_IDS).join(" or ")})`
-    );
+  try {
+    const { network, rest } = parseNetworkArgs(argv);
+    if (rest.length > 1) throw new Error(`Unexpected arguments: ${rest.join(" ")}`);
+    return { filterLanguage: rest[0], network };
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
     process.exit(1);
   }
-  return { filterLanguage, network: network as Network };
 }
 
 // Sepolia uses SEPOLIA_RPC_URL when set, so one .env can hold both endpoints
