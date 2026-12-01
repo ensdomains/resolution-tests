@@ -36,6 +36,8 @@ const TestCase = struct {
     id: []const u8,
     category: []const u8,
     status: []const u8,
+    // Networks where the case counts as "pending-setup" despite status "ready"
+    pendingSetupOn: []const []const u8 = &.{},
     method: []const u8,
     input: Input,
     expected: Expected,
@@ -48,6 +50,22 @@ fn loadRpcUrl(allocator: Allocator) ![]u8 {
         if (url.len > 0) return try allocator.dupe(u8, url);
     }
     return error.MissingRpcUrl;
+}
+
+/// Network under test, from the NETWORK env var (default "mainnet").
+fn network() []const u8 {
+    if (std.c.getenv("NETWORK")) |raw| {
+        const n = std.mem.span(raw);
+        if (n.len > 0) return n;
+    }
+    return "mainnet";
+}
+
+fn isPendingOn(case: TestCase, net: []const u8) bool {
+    for (case.pendingSetupOn) |n| {
+        if (std.ascii.eqlIgnoreCase(n, net)) return true;
+    }
+    return false;
 }
 
 fn expectedValue(case: TestCase) ?[]const u8 {
@@ -218,6 +236,7 @@ test "ENS resolution suite" {
 
     for (all_cases) |case| {
         if (!std.mem.eql(u8, case.status, "ready")) continue;
+        if (isPendingOn(case, network())) continue;
         if (isUnsupported(case.method)) continue;
         if (std.mem.eql(u8, case.method, "addr")) {
             if (case.params.coinType) |ct| {

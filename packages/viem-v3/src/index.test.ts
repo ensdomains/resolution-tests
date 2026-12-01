@@ -1,12 +1,13 @@
 import { describe, test, expect, afterAll } from "bun:test";
 import { Actions, Client, http } from "viem";
-import { mainnet } from "viem/chains";
+import { mainnet, sepolia } from "viem/chains";
 import { Address, Ens } from "viem/utils";
 import { writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
+  getNetwork,
   getTestCasesByCategory,
   type TestResult,
   type LibraryResults,
@@ -24,7 +25,7 @@ if (!RPC_URL) {
 }
 
 const client = Client.create({
-  chain: mainnet,
+  chain: getNetwork() === "sepolia" ? sepolia : mainnet,
   transport: http(RPC_URL),
 });
 

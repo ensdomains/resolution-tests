@@ -1,13 +1,14 @@
 import { describe, test, expect, afterAll } from "bun:test";
 import { createEnsPublicClient } from "@ensdomains/ensjs";
 import { http, getAddress } from "viem";
-import { mainnet } from "viem/chains";
+import { mainnet, sepolia } from "viem/chains";
 import { writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CID } from "multiformats/cid";
 
 import {
+  getNetwork,
   getTestCasesByCategory,
   type TestResult,
   type LibraryResults,
@@ -23,7 +24,7 @@ if (!RPC_URL) {
 }
 
 const client = createEnsPublicClient({
-  chain: mainnet,
+  chain: getNetwork() === "sepolia" ? sepolia : mainnet,
   transport: http(RPC_URL),
 });
 
