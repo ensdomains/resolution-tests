@@ -1,75 +1,75 @@
 {
-  "timestamp": "2026-08-10T01:07:12.906Z",
+  "timestamp": "2026-12-01T22:53:17.679Z",
   "results": [
     {
       "caseId": "universal-resolver",
       "passed": true,
       "actual": "0x2222222222222222222222222222222222222222",
       "error": null,
-      "durationMs": 324
+      "durationMs": 731
     },
     {
       "caseId": "forward-base-onchain",
       "passed": true,
       "actual": "0xa66E90D515F576f49Af2dF40952476D56F72A420",
       "error": null,
-      "durationMs": 82
+      "durationMs": 31
     },
     {
       "caseId": "forward-wildcard",
-      "passed": true,
-      "actual": "0x51050ec063d393217B436747617aD1C2285Aeeee",
-      "error": null,
-      "durationMs": 82
+      "passed": false,
+      "actual": null,
+      "error": "Expected 0x51050ec063d393217B436747617aD1C2285Aeeee, got null",
+      "durationMs": 44
     },
     {
       "caseId": "forward-eth-offchain",
       "passed": true,
       "actual": "0x779981590E7Ccc0CFAe8040Ce7151324747cDb97",
       "error": null,
-      "durationMs": 741
+      "durationMs": 690
     },
     {
       "caseId": "forward-text-onchain",
       "passed": true,
       "actual": "https://raw.githubusercontent.com/ensdomains/resolution-tests/refs/heads/main/assets/avatar.svg",
       "error": null,
-      "durationMs": 83
+      "durationMs": 25
     },
     {
       "caseId": "forward-text-offchain",
       "passed": true,
       "actual": "asdflkjasdflkjasdf",
       "error": null,
-      "durationMs": 529
+      "durationMs": 214
     },
     {
       "caseId": "forward-dns-offchain",
-      "passed": true,
-      "actual": "0x534631Bcf33BDb069fB20A93d2fdb9e4D4dD42CF",
-      "error": null,
-      "durationMs": 229
+      "passed": false,
+      "actual": null,
+      "error": "Expected 0x534631Bcf33BDb069fB20A93d2fdb9e4D4dD42CF, got null",
+      "durationMs": 467
     },
     {
       "caseId": "reverse-universal-resolver",
       "passed": true,
       "actual": "ur-reverse.integration-tests.eth",
       "error": null,
-      "durationMs": 84
+      "durationMs": 32
     },
     {
       "caseId": "reverse-eth",
       "passed": true,
       "actual": "devrel.enslabs.eth",
       "error": null,
-      "durationMs": 129
+      "durationMs": 53
     },
     {
       "caseId": "reverse-l2",
       "passed": false,
       "actual": null,
       "error": "Expected coins.integration-tests.eth, got null",
-      "durationMs": 83
+      "durationMs": 32
     }
   ]
 }

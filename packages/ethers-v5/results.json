@@ -1,75 +1,75 @@
 {
-  "timestamp": "2026-08-09T19:53:44.492Z",
+  "timestamp": "2026-12-01T22:54:28.506Z",
   "results": [
     {
       "caseId": "universal-resolver",
       "passed": false,
       "actual": "0x1111111111111111111111111111111111111111",
       "error": "Expected 0x2222222222222222222222222222222222222222, got 0x1111111111111111111111111111111111111111",
-      "durationMs": 2130
+      "durationMs": 329
     },
     {
       "caseId": "forward-base-onchain",
       "passed": false,
       "actual": null,
-      "error": "unsupported coin type: 2147492101 (operation=\"getAddress(2147492101)\", code=UNSUPPORTED_OPERATION, version=providers/5.8.0)",
-      "durationMs": 1446
+      "error": "Expected 0xa66E90D515F576f49Af2dF40952476D56F72A420, got null",
+      "durationMs": 170
     },
     {
       "caseId": "forward-wildcard",
-      "passed": true,
-      "actual": "0x51050ec063d393217B436747617aD1C2285Aeeee",
-      "error": null,
-      "durationMs": 2069
+      "passed": false,
+      "actual": null,
+      "error": "Expected 0x51050ec063d393217B436747617aD1C2285Aeeee, got null",
+      "durationMs": 226
     },
     {
       "caseId": "forward-eth-offchain",
       "passed": true,
       "actual": "0x779981590E7Ccc0CFAe8040Ce7151324747cDb97",
       "error": null,
-      "durationMs": 3105
+      "durationMs": 431
     },
     {
       "caseId": "forward-text-onchain",
-      "passed": true,
-      "actual": "https://raw.githubusercontent.com/ensdomains/resolution-tests/refs/heads/main/assets/avatar.svg",
-      "error": null,
-      "durationMs": 1437
+      "passed": false,
+      "actual": null,
+      "error": "Expected https://raw.githubusercontent.com/ensdomains/resolution-tests/refs/heads/main/assets/avatar.svg, got null",
+      "durationMs": 74
     },
     {
       "caseId": "forward-text-offchain",
       "passed": true,
       "actual": "asdflkjasdflkjasdf",
       "error": null,
-      "durationMs": 2657
+      "durationMs": 393
     },
     {
       "caseId": "forward-contenthash",
-      "passed": true,
-      "actual": "ipfs://Qmaisz6NMhDB51cCvNWa1GMS7LU1pAxdF4Ld6Ft9kZEP2a",
-      "error": null,
-      "durationMs": 1526
+      "passed": false,
+      "actual": null,
+      "error": "Expected ipfs://bafybeifx7yeb55armcsxwwitkymga5xf53dxiarykms3ygqic223w5sk3m, got null",
+      "durationMs": 51
     },
     {
       "caseId": "forward-dns-offchain",
-      "passed": true,
-      "actual": "0x534631Bcf33BDb069fB20A93d2fdb9e4D4dD42CF",
-      "error": null,
-      "durationMs": 2658
+      "passed": false,
+      "actual": null,
+      "error": "Expected 0x534631Bcf33BDb069fB20A93d2fdb9e4D4dD42CF, got null",
+      "durationMs": 322
     },
     {
       "caseId": "reverse-universal-resolver",
       "passed": false,
-      "actual": "v1-reverse.integration-tests.eth",
-      "error": "Expected ur-reverse.integration-tests.eth, got v1-reverse.integration-tests.eth",
-      "durationMs": 2570
+      "actual": null,
+      "error": "Expected ur-reverse.integration-tests.eth, got null",
+      "durationMs": 232
     },
     {
       "caseId": "reverse-eth",
       "passed": true,
       "actual": "devrel.enslabs.eth",
       "error": null,
-      "durationMs": 2916
+      "durationMs": 258
     }
   ]
 }
