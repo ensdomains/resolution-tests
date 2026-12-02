@@ -1,75 +1,76 @@
 {
-  "timestamp": "2026-12-01T22:53:14.626474123Z",
+  "timestamp": "2026-12-02T00:47:46.829931107Z",
   "results": [
     {
       "caseId": "universal-resolver",
       "passed": false,
       "actual": "0x1111111111111111111111111111111111111111",
       "error": "Expected 0x2222222222222222222222222222222222222222, got 0x1111111111111111111111111111111111111111",
-      "durationMs": 301
+      "durationMs": 261
     },
     {
       "caseId": "forward-base-onchain",
       "passed": false,
       "actual": null,
       "error": "no resolver",
-      "durationMs": 214
+      "durationMs": 97
     },
     {
       "caseId": "forward-wildcard",
       "passed": false,
       "actual": null,
       "error": "unregistered name",
-      "durationMs": 39
+      "durationMs": 21
     },
     {
       "caseId": "forward-eth-offchain",
       "passed": false,
       "actual": null,
       "error": "unregistered name",
-      "durationMs": 19
+      "durationMs": 28
     },
     {
       "caseId": "forward-text-onchain",
       "passed": false,
       "actual": null,
       "error": "no resolver",
-      "durationMs": 101
+      "durationMs": 80
     },
     {
       "caseId": "forward-text-offchain",
       "passed": false,
       "actual": null,
       "error": "unregistered name",
-      "durationMs": 26
+      "durationMs": 21
     },
     {
       "caseId": "forward-contenthash",
       "passed": false,
       "actual": null,
       "error": "no resolver",
-      "durationMs": 118
+      "durationMs": 111
     },
     {
       "caseId": "forward-dns-offchain",
       "passed": false,
       "actual": null,
       "error": "unregistered name",
-      "durationMs": 17
+      "durationMs": 21
     },
     {
       "caseId": "reverse-universal-resolver",
       "passed": false,
       "actual": "v1-reverse.integration-tests.eth",
       "error": "Expected ur-reverse.integration-tests.eth, got v1-reverse.integration-tests.eth",
-      "durationMs": 75
+      "durationMs": 66
     },
     {
       "caseId": "reverse-eth",
       "passed": true,
       "actual": "devrel.enslabs.eth",
       "error": null,
-      "durationMs": 84
+      "durationMs": 75
     }
-  ]
+  ],
+  "network": "mainnet"
 }

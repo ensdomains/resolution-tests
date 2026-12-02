@@ -3,28 +3,28 @@
     {
       "actual": "0xa66E90D515F576f49Af2dF40952476D56F72A420",
       "caseId": "forward-base-onchain",
-      "durationMs": 135,
+      "durationMs": 117,
       "error": null,
       "passed": true
     },
     {
       "actual": null,
       "caseId": "forward-dns-offchain",
-      "durationMs": 282,
+      "durationMs": 429,
       "error": "Failed to resolve ENS name to an address: server returned an error response: error code 3: execution reverted, data: \"0x95c0c7520000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000006406cde0f300000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000…",
       "passed": false
     },
     {
       "actual": "0x779981590E7Ccc0CFAe8040Ce7151324747cDb97",
       "caseId": "forward-eth-offchain",
-      "durationMs": 457,
+      "durationMs": 398,
       "error": null,
       "passed": true
     },
     {
       "actual": "asdflkjasdflkjasdf",
       "caseId": "forward-text-offchain",
-      "durationMs": 337,
+      "durationMs": 287,
       "error": null,
       "passed": true
     },
@@ -36,33 +36,34 @@
       "passed": true
     },
     {
-      "actual": null,
+      "actual": "0x51050ec063d393217B436747617aD1C2285Aeeee",
       "caseId": "forward-wildcard",
-      "durationMs": 159,
-      "error": "Failed to resolve ENS name to an address: server returned an error response: error code 3: execution reverted, data: \"0x95c0c75200000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000\"",
-      "passed": false
+      "durationMs": 146,
+      "error": null,
+      "passed": true
     },
     {
       "actual": "devrel.enslabs.eth",
       "caseId": "reverse-eth",
-      "durationMs": 157,
+      "durationMs": 144,
       "error": null,
       "passed": true
     },
     {
       "actual": "ur-reverse.integration-tests.eth",
       "caseId": "reverse-universal-resolver",
-      "durationMs": 129,
+      "durationMs": 135,
       "error": null,
       "passed": true
     },
     {
       "actual": "0x2222222222222222222222222222222222222222",
       "caseId": "universal-resolver",
-      "durationMs": 655,
+      "durationMs": 594,
       "error": null,
       "passed": true
     }
   ],
-  "timestamp": "2026-12-01T22:54:52.683476765+00:00"
+  "timestamp": "2026-12-02T00:49:54.737123312+00:00",
+  "network": "mainnet"
 }

@@ -1,75 +1,76 @@
 {
-  "timestamp": "2026-12-01T22:54:34.776Z",
+  "timestamp": "2026-12-02T00:49:27.046Z",
   "results": [
     {
       "caseId": "universal-resolver",
       "passed": true,
       "actual": "0x2222222222222222222222222222222222222222",
       "error": null,
-      "durationMs": 699
+      "durationMs": 1378
     },
     {
       "caseId": "forward-base-onchain",
       "passed": true,
       "actual": "0xa66E90D515F576f49Af2dF40952476D56F72A420",
       "error": null,
-      "durationMs": 151
+      "durationMs": 177
     },
     {
       "caseId": "forward-wildcard",
-      "passed": false,
-      "actual": null,
-      "error": "cannot slice beyond data bounds (buffer=0x, length=0, offset=4, code=BUFFER_OVERRUN, version=6.17.0)",
-      "durationMs": 136
+      "passed": true,
+      "actual": "0x51050ec063d393217B436747617aD1C2285Aeeee",
+      "error": null,
+      "durationMs": 272
     },
     {
       "caseId": "forward-eth-offchain",
       "passed": true,
       "actual": "0x779981590E7Ccc0CFAe8040Ce7151324747cDb97",
       "error": null,
-      "durationMs": 492
+      "durationMs": 565
     },
     {
       "caseId": "forward-text-onchain",
       "passed": true,
       "actual": "https://raw.githubusercontent.com/ensdomains/resolution-tests/refs/heads/main/assets/avatar.svg",
       "error": null,
-      "durationMs": 136
+      "durationMs": 150
     },
     {
       "caseId": "forward-text-offchain",
       "passed": true,
       "actual": "asdflkjasdflkjasdf",
       "error": null,
-      "durationMs": 563
+      "durationMs": 405
     },
     {
       "caseId": "forward-contenthash",
       "passed": true,
       "actual": "ipfs://Qmaisz6NMhDB51cCvNWa1GMS7LU1pAxdF4Ld6Ft9kZEP2a",
       "error": null,
-      "durationMs": 129
+      "durationMs": 168
     },
     {
       "caseId": "forward-dns-offchain",
       "passed": false,
       "actual": null,
       "error": "Expected 0x534631Bcf33BDb069fB20A93d2fdb9e4D4dD42CF, got null",
-      "durationMs": 366
+      "durationMs": 438
     },
     {
       "caseId": "reverse-universal-resolver",
       "passed": true,
       "actual": "ur-reverse.integration-tests.eth",
       "error": null,
-      "durationMs": 84
+      "durationMs": 195
     },
     {
       "caseId": "reverse-eth",
       "passed": true,
       "actual": "devrel.enslabs.eth",
       "error": null,
-      "durationMs": 123
+      "durationMs": 233
     }
-  ]
+  ],
+  "network": "mainnet"
 }

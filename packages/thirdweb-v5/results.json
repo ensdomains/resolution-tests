@@ -1,61 +1,62 @@
 {
-  "timestamp": "2026-12-01T22:54:54.043Z",
+  "timestamp": "2026-12-02T00:49:55.664Z",
   "results": [
     {
       "caseId": "universal-resolver",
       "passed": true,
       "actual": "0x2222222222222222222222222222222222222222",
       "error": null,
-      "durationMs": 185
+      "durationMs": 107
     },
     {
       "caseId": "forward-wildcard",
-      "passed": false,
-      "actual": null,
-      "error": "{\"code\":3,\"message\":\"execution reverted\",\"data\":\"0x95c0c75200000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000\"}",
-      "durationMs": 30
+      "passed": true,
+      "actual": "0x51050ec063d393217B436747617aD1C2285Aeeee",
+      "error": null,
+      "durationMs": 55
     },
     {
       "caseId": "forward-eth-offchain",
       "passed": false,
       "actual": null,
       "error": "OffchainLookup not handled (CCIP-Read)",
-      "durationMs": 35
+      "durationMs": 26
     },
     {
       "caseId": "forward-text-onchain",
       "passed": true,
       "actual": "https://raw.githubusercontent.com/ensdomains/resolution-tests/refs/heads/main/assets/avatar.svg",
       "error": null,
-      "durationMs": 59
+      "durationMs": 22
     },
     {
       "caseId": "forward-text-offchain",
       "passed": false,
       "actual": null,
       "error": "OffchainLookup not handled (CCIP-Read)",
-      "durationMs": 21
+      "durationMs": 31
     },
     {
       "caseId": "forward-dns-offchain",
       "passed": false,
       "actual": null,
       "error": "OffchainLookup not handled (CCIP-Read)",
-      "durationMs": 36
+      "durationMs": 48
     },
     {
       "caseId": "reverse-universal-resolver",
       "passed": true,
       "actual": "ur-reverse.integration-tests.eth",
       "error": null,
-      "durationMs": 38
+      "durationMs": 23
     },
     {
       "caseId": "reverse-eth",
       "passed": true,
       "actual": "devrel.enslabs.eth",
       "error": null,
-      "durationMs": 38
+      "durationMs": 24
     }
-  ]
+  ],
+  "network": "mainnet"
 }

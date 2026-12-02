@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-01T22:54:41.149002+00:00",
+  "timestamp": "2026-12-02T00:49:32.991307+00:00",
   "runFailed": false,
   "results": [
     {
@@ -7,63 +7,64 @@
       "passed": true,
       "actual": "0x2222222222222222222222222222222222222222",
       "error": null,
-      "durationMs": 493
+      "durationMs": 707
     },
     {
       "caseId": "forward-base-onchain",
       "passed": true,
       "actual": "0xa66E90D515F576f49Af2dF40952476D56F72A420",
       "error": null,
-      "durationMs": 134
+      "durationMs": 160
     },
     {
       "caseId": "forward-wildcard",
-      "passed": false,
-      "actual": null,
-      "error": "Expected 0x51050ec063d393217B436747617aD1C2285Aeeee, got None",
-      "durationMs": 138
+      "passed": true,
+      "actual": "0x51050ec063d393217B436747617aD1C2285Aeeee",
+      "error": null,
+      "durationMs": 149
     },
     {
       "caseId": "forward-eth-offchain",
       "passed": true,
       "actual": "0x779981590E7Ccc0CFAe8040Ce7151324747cDb97",
       "error": null,
-      "durationMs": 902
+      "durationMs": 432
     },
     {
       "caseId": "forward-text-onchain",
       "passed": true,
       "actual": "https://raw.githubusercontent.com/ensdomains/resolution-tests/refs/heads/main/assets/avatar.svg",
       "error": null,
-      "durationMs": 150
+      "durationMs": 120
     },
     {
       "caseId": "forward-text-offchain",
       "passed": true,
       "actual": "asdflkjasdflkjasdf",
       "error": null,
-      "durationMs": 554
+      "durationMs": 682
     },
     {
       "caseId": "forward-dns-offchain",
       "passed": false,
       "actual": null,
       "error": "Expected 0x534631Bcf33BDb069fB20A93d2fdb9e4D4dD42CF, got None",
-      "durationMs": 329
+      "durationMs": 672
     },
     {
       "caseId": "reverse-universal-resolver",
       "passed": true,
       "actual": "ur-reverse.integration-tests.eth",
       "error": null,
-      "durationMs": 249
+      "durationMs": 568
     },
     {
       "caseId": "reverse-eth",
       "passed": true,
       "actual": "devrel.enslabs.eth",
       "error": null,
-      "durationMs": 288
+      "durationMs": 291
     }
-  ]
+  ],
+  "network": "mainnet"
 }
