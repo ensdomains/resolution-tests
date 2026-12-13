@@ -15,7 +15,7 @@ remappings = [
   "contracts/lib/ens-contracts/:@openzeppelin/contracts-v5=contracts/lib/openzeppelin-contracts-v5/contracts"
 ]
 ignored_warnings_from = ["contracts/lib"]
-# Pinned so the CREATE2 address of URTestResolver (0x2Bb0…708e) is reproducible.
+# Pinned so the CREATE2 address of URTestResolver is reproducible.
 solc_version = "0.8.39"
 evm_version = "osaka"
 

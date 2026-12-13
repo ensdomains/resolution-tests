@@ -64,9 +64,10 @@ The following libraries and versions are not currently covered by this suite:
 
 Custom resolvers are deployed to test specific resolution scenarios.
 
-| Name               | Chain            | Address                                    |
-| ------------------ | ---------------- | ------------------------------------------ |
-| URTestResolver.sol | Mainnet, Sepolia | 0x2Bb00420fc75aDf5A68F3d657348e01bA2fc708e |
+| URTestResolver deployment | Address |
+| --- | --- |
+| Mainnet and original Sepolia | `0x2Bb00420fc75aDf5A68F3d657348e01bA2fc708e` |
+| December Sepolia replacement (predicted CREATE2 address) | `0x37a115FEDCCda1cA9534857eC68981f8BE659D04` |
 
 ### `URTestResolver` under ENSv2
 
@@ -78,28 +79,33 @@ Resolver path. Under ENSv2 that path has two shapes:
 - names still in the v1 registry, including every `addr.reverse` node, are delegated to `ENSV1Resolver`, which is the
   `msg.sender` the test resolver sees.
 
-The constructor therefore takes a list of trusted mirror senders. The deploy script passes both chains'
-`ENSV1Resolver` (`0x394D…c398` on mainnet, `0x322B…9Cb0` on Sepolia; each has no code on the other chain), so the
-resolver has the same address on both chains.
+The constructor fixes the trusted mirror addresses at deployment. The [December Sepolia deployment](https://github.com/ensdomains/contracts-v2/pull/511)
+replaced `0x322B…9Cb0` with `0x5514…C9f6`. The updated constructor arguments change the CREATE2 address.
+Keep the existing mainnet deployment, which already trusts the mainnet mirror (`0x394D…c398`).
+
+On Sepolia, deploy the replacement and point both the reverse node and `ur.integration-tests.eth` to it.
+For forward verification, `ur-reverse.integration-tests.eth` must resolve to `0x3AF5CFc7C7f29Da9d7758339b8eaB6a78550Cbed`.
 
 ```bash
 # Sign in the browser: run https://github.com/gskril/browser-rpc (or Foundry's browser wallet) on localhost:8545
 source .env
-# 1. deploy (any funded account, any chain)
+# 1. Deploy on Sepolia with any funded account. Connect the browser wallet to Sepolia.
+RESOLVER=0x37a115FEDCCda1cA9534857eC68981f8BE659D04
 forge script contracts/script/URTestResolver.s.sol:ResolverScript --rpc-url http://localhost:8545 --broadcast --unlocked --sender ${DEPLOYER_ADDRESS}
 
 # 2. the reverse case: <0x3AF5…Cbed>.addr.reverse is a v1 node owned by the EOA 0x3AF5…Cbed itself
 cast send --rpc-url http://localhost:8545 --unlocked --from 0x3AF5CFc7C7f29Da9d7758339b8eaB6a78550Cbed 0x00000000000C2E074eC69A0dFb2997BA6C7d2e1e \
-  'setResolver(bytes32,address)' $(cast namehash 3af5cfc7c7f29da9d7758339b8eab6a78550cbed.addr.reverse) 0x2Bb00420fc75aDf5A68F3d657348e01bA2fc708e
+  'setResolver(bytes32,address)' $(cast namehash 3af5cfc7c7f29da9d7758339b8eab6a78550cbed.addr.reverse) "$RESOLVER"
 ```
 
 `ur.integration-tests.eth` is a v2 subname, so its resolver is changed in the parent's v2 subregistry by the name
 owner (on mainnet, the Safe `0xeE9e…252E`), not in the v1 registry:
 
 ```bash
-SUBREGISTRY=0x2A74935E26bF2a46805b2417E27688B77623Dd4b # mainnet; on Sepolia read it with `ens whois ur.integration-tests.eth`
-TOKEN_ID=$(cast call $SUBREGISTRY 'findTokenId(string)(uint256)' ur --rpc-url "$RPC_URL" | awk '{print $1}')
-cast calldata 'setResolver(uint256,address)' $TOKEN_ID 0x2Bb00420fc75aDf5A68F3d657348e01bA2fc708e # submit from the owner
+# Set SUBREGISTRY from `ens whois ur.integration-tests.eth` on Sepolia.
+# On mainnet the subregistry is 0x2A74935E26bF2a46805b2417E27688B77623Dd4b.
+TOKEN_ID=$(cast call $SUBREGISTRY 'findTokenId(string)(uint256)' ur --rpc-url "$SEPOLIA_RPC_URL" | awk '{print $1}')
+cast calldata 'setResolver(uint256,address)' $TOKEN_ID "$RESOLVER" # submit from the owner
 ```
 
 On mainnet the old build still answers correctly for this name because the v2 Universal Resolver calls it directly, so

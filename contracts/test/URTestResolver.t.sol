@@ -19,6 +19,7 @@ import {INameResolver} from "@ens/resolvers/profiles/INameResolver.sol";
 import {DummyShapeshiftResolver} from "@ens/universalResolver/mocks/DummyShapeshiftResolver.sol";
 
 import {URTestResolver} from "../src/URTestResolver.sol";
+import {ResolverScript} from "../script/URTestResolver.s.sol";
 
 contract URTestResolverTest is Test {
     ENSRegistry registry;
@@ -50,9 +51,7 @@ contract URTestResolverTest is Test {
             bytes32(uint256(keccak256("eip1967.proxy.implementation")) - 1),
             bytes32(uint256(uint160(address(universalResolverImpl))))
         );
-        address[] memory trusted = new address[](1);
-        trusted[0] = V1_MIRROR;
-        testResolver = new URTestResolver(trusted);
+        testResolver = new URTestResolver(new ResolverScript().trustedSenders());
         ssResolver = new DummyShapeshiftResolver();
         vm.warp(100 days); // avoid timestamp issues
     }
@@ -118,6 +117,12 @@ contract URTestResolverTest is Test {
         assertTrue(testResolver.isV2(address(universalResolver)));
         assertFalse(testResolver.isV2(address(this)));
         assertFalse(testResolver.isV2(address(0xce01f8eee7E479C928F8919abD53E553a36CeF67))); // old UR deployment
+    }
+
+    function test_sepoliaMirror_supportsExtendedResolution() external {
+        vm.prank(0x551480F1492C616526BaDad2C84AE3E13524C9f6);
+        assertTrue(testResolver.supportsInterface(type(IExtendedResolver).interfaceId));
+        assertFalse(testResolver.isV2(0x322B7581cA210a69c6D0e0D7c88a7688D2789Cb0)); // retired mirror
     }
 
     function test_trustedMirror_supportsInterface() external {
