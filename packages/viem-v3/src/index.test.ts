@@ -15,10 +15,8 @@ import {
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
-// Results collection
 const results: TestResult[] = [];
 
-// Setup client
 const RPC_URL = process.env.RPC_URL;
 if (!RPC_URL) {
   throw new Error("RPC_URL environment variable is required");
@@ -29,7 +27,6 @@ const client = Client.create({
   transport: http(RPC_URL),
 });
 
-// Helper to record result
 function recordResult(
   caseId: string,
   passed: boolean,
@@ -118,9 +115,7 @@ describe("ENS Resolution Tests - viem v3", () => {
         const start = Date.now();
 
         try {
-          let actual: string | null = null;
-
-          actual = await Actions.ens.getName(client, {
+          const actual = await Actions.ens.getName(client, {
             address: testCase.input.address as `0x${string}`,
             coinType: testCase.input.chainId
               ? Ens.toCoinType(BigInt(testCase.input.chainId))

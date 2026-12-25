@@ -13,10 +13,8 @@ import {
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
-// Results collection
 const results: TestResult[] = [];
 
-// Setup provider
 const RPC_URL = process.env.RPC_URL;
 if (!RPC_URL) {
   throw new Error("RPC_URL environment variable is required");

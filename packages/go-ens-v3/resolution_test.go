@@ -6,7 +6,6 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-	"sync"
 	"testing"
 	"time"
 
@@ -57,10 +56,7 @@ type expected struct {
 	Name    *string `json:"name"`
 }
 
-var (
-	resultsMu sync.Mutex
-	results   []testResult
-)
+var results []testResult
 
 func packageDir() string {
 	wd, err := os.Getwd()
@@ -120,9 +116,6 @@ func loadReadyCases(category string) []testCase {
 }
 
 func recordResult(caseID string, passed bool, actual *string, errMsg *string, durationMs int64) {
-	resultsMu.Lock()
-	defer resultsMu.Unlock()
-
 	filtered := results[:0]
 	for _, r := range results {
 		if r.CaseID != caseID {
@@ -139,9 +132,6 @@ func recordResult(caseID string, passed bool, actual *string, errMsg *string, du
 }
 
 func writeResults() {
-	resultsMu.Lock()
-	defer resultsMu.Unlock()
-
 	output := libraryResults{
 		Timestamp: time.Now().UTC().Format(time.RFC3339Nano),
 		Results:   append([]testResult(nil), results...),
@@ -156,8 +146,6 @@ func writeResults() {
 	}
 	fmt.Printf("\nResults written to %s\n", path)
 }
-
-func strPtr(s string) *string { return &s }
 
 func expectedValue(c testCase) *string {
 	if c.Expected.Address != nil {
@@ -352,7 +340,7 @@ func TestMain(m *testing.M) {
 	os.Exit(code)
 }
 
-func TestForwardResolution(t *testing.T) {
+func runCases(t *testing.T, category string, run func(client *ethclient.Client, c testCase) (*string, error)) {
 	client, err := ethclient.Dial(loadRPCURL())
 	if err != nil {
 		t.Fatalf("dial rpc: %v", err)
@@ -360,9 +348,9 @@ func TestForwardResolution(t *testing.T) {
 	defer client.Close()
 
 	var failures []string
-	for _, c := range loadReadyCases("forward") {
+	for _, c := range loadReadyCases(category) {
 		start := time.Now()
-		actual, err := runForward(client, c)
+		actual, err := run(client, c)
 		duration := time.Since(start).Milliseconds()
 		expected := expectedValue(c)
 
@@ -388,38 +376,10 @@ func TestForwardResolution(t *testing.T) {
 	}
 }
 
+func TestForwardResolution(t *testing.T) {
+	runCases(t, "forward", runForward)
+}
+
 func TestReverseResolution(t *testing.T) {
-	client, err := ethclient.Dial(loadRPCURL())
-	if err != nil {
-		t.Fatalf("dial rpc: %v", err)
-	}
-	defer client.Close()
-
-	var failures []string
-	for _, c := range loadReadyCases("reverse") {
-		start := time.Now()
-		actual, err := runReverse(client, c)
-		duration := time.Since(start).Milliseconds()
-		expected := expectedValue(c)
-
-		if err != nil {
-			msg := truncateErr(err)
-			recordResult(c.ID, false, nil, &msg, duration)
-			failures = append(failures, fmt.Sprintf("%s: %s", c.ID, msg))
-			continue
-		}
-
-		passed := equalPtr(actual, expected)
-		var errMsg *string
-		if !passed {
-			msg := fmt.Sprintf("Expected %s, got %s", ptrOrNull(expected), ptrOrNull(actual))
-			errMsg = &msg
-			failures = append(failures, fmt.Sprintf("%s: %s", c.ID, msg))
-		}
-		recordResult(c.ID, passed, actual, errMsg, duration)
-	}
-
-	if len(failures) > 0 {
-		t.Fatalf("%d failure(s):\n%s", len(failures), strings.Join(failures, "\n"))
-	}
+	runCases(t, "reverse", runReverse)
 }

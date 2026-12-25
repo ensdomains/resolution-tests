@@ -118,10 +118,6 @@ fn record_result(
     fs::write(path, serde_json::to_string_pretty(&output).unwrap() + "\n").unwrap();
 }
 
-fn format_address(addr: Address) -> String {
-    format!("{addr}")
-}
-
 fn expected_value(case: &TestCase) -> Option<String> {
     case.expected
         .address
@@ -162,7 +158,7 @@ async fn run_forward(case: &TestCase) -> Result<Option<String>, String> {
                 }
                 Address::from_slice(raw.as_ref())
             };
-            Ok(Some(format_address(addr)))
+            Ok(Some(addr.to_string()))
         }
         "text" => {
             let name = case.input.name.as_deref().ok_or("missing name")?;
