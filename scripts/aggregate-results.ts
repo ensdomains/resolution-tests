@@ -3,7 +3,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import type { TestCase, LibraryResults, Network } from "../shared/types";
-import { getCaseStatus, getResultsNetwork, parseNetworkArgs } from "../shared";
+import { getCaseStatus, getResultsNetwork, loadTestCases, parseNetworkArgs } from "../shared";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
@@ -18,10 +18,6 @@ function loadPackageResults(network: Network): PackageResults[] {
   const packagesDir = join(ROOT, "packages");
   const results: PackageResults[] = [];
 
-  if (!existsSync(packagesDir)) {
-    return results;
-  }
-
   for (const pkg of readdirSync(packagesDir)) {
     const resultsPath = join(packagesDir, pkg, "results.json");
     if (existsSync(resultsPath)) {
@@ -33,13 +29,6 @@ function loadPackageResults(network: Network): PackageResults[] {
   }
 
   return results;
-}
-
-function loadTestCases(): TestCase[] {
-  const testCasesPath = join(ROOT, "test-cases.json");
-  const content = readFileSync(testCasesPath, "utf-8");
-  const data = JSON.parse(content) as TestCase[];
-  return data;
 }
 
 function generateMarkdown(

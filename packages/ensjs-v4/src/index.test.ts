@@ -38,8 +38,6 @@ function recordResult(
   results.push({ caseId, passed, actual, error, durationMs });
 }
 
-const unsupportedMethods: string[] = [];
-
 describe("ENS Resolution Tests - ensjs v4", () => {
   afterAll(() => {
     const output: LibraryResults = {
@@ -53,7 +51,7 @@ describe("ENS Resolution Tests - ensjs v4", () => {
   });
 
   describe("Forward Resolution", () => {
-    const forwardCases = getTestCasesByCategory("forward", unsupportedMethods);
+    const forwardCases = getTestCasesByCategory("forward");
 
     for (const testCase of forwardCases) {
       test(testCase.description, async () => {
@@ -128,7 +126,7 @@ describe("ENS Resolution Tests - ensjs v4", () => {
   });
 
   describe("Reverse Resolution", () => {
-    const reverseCases = getTestCasesByCategory("reverse", unsupportedMethods);
+    const reverseCases = getTestCasesByCategory("reverse");
 
     for (const testCase of reverseCases) {
       test(testCase.description, async () => {

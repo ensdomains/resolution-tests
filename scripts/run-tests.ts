@@ -3,7 +3,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import type { TestCase, LibraryResults, Network } from "../shared/types";
-import { NETWORK_CHAIN_IDS, getCaseStatus, getResultsNetwork, parseNetworkArgs } from "../shared";
+import { NETWORK_CHAIN_IDS, getCaseStatus, getResultsNetwork, loadTestCases, parseNetworkArgs } from "../shared";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
@@ -37,10 +37,6 @@ function detectLanguage(pkgPath: string): Language | null {
 
 function discoverPackages(filterLanguage?: string): PackageInfo[] {
   const packages: PackageInfo[] = [];
-
-  if (!existsSync(PACKAGES_DIR)) {
-    return packages;
-  }
 
   for (const pkg of readdirSync(PACKAGES_DIR)) {
     const pkgPath = join(PACKAGES_DIR, pkg);
@@ -144,9 +140,6 @@ function runTests(pkg: PackageInfo, env: NodeJS.ProcessEnv): boolean {
       // (RunSettings keys are case-sensitive: xUnit.*)
       args = ["test", "--", "xUnit.ParallelizeTestCollections=false"];
       break;
-    default:
-      console.log(`Unknown language: ${pkg.language}`);
-      return false;
   }
 
   const result = spawnSync(command, args, {
@@ -168,13 +161,6 @@ function stampNetwork(pkgPath: string, network: Network) {
   writeFileSync(resultsPath, JSON.stringify({ ...data, network }, null, 2) + "\n");
 }
 
-function loadTestCases(): TestCase[] {
-  const testCasesPath = join(ROOT, "test-cases.json");
-  const content = readFileSync(testCasesPath, "utf-8");
-  const data = JSON.parse(content) as TestCase[];
-  return data;
-}
-
 type LibraryRunResults = LibraryResults & { runFailed?: boolean };
 
 // Results from another network (e.g. packages skipped by a language filter) count as not tested
@@ -194,7 +180,6 @@ function generateFeatureTable(
   failedPackages: ReadonlySet<string>,
   network: Network
 ): { console: string; markdown: string } {
-  // Load results for each package
   const allResults: { pkg: PackageInfo; results: LibraryRunResults | null; runFailed: boolean }[] = [];
   for (const pkg of packages) {
     const results = loadLibraryResults(pkg.path, network);
@@ -215,7 +200,6 @@ function generateFeatureTable(
   const consoleLines: string[] = [];
   const mdLines: string[] = [];
 
-  // Console header
   const headerCols = [
     "Test Case".padEnd(idWidth),
     ...packages.map((p) => p.name.padEnd(libWidth)),
@@ -225,7 +209,6 @@ function generateFeatureTable(
     headerCols.map((col) => "-".repeat(col.length)).join("-+-")
   );
 
-  // Markdown header
   mdLines.push("# ENS Resolution Test Results\n");
   mdLines.push(`Network: ${network}\n`);
   mdLines.push(`Generated: ${new Date().toISOString()}\n`);
@@ -235,7 +218,6 @@ function generateFeatureTable(
   );
   mdLines.push("|-----------|" + packages.map(() => ":---:").join("|") + "|");
 
-  // Each test case row
   for (const testCase of readyCases) {
     const consoleRow = [testCase.id.padEnd(idWidth)];
     const mdRow = [testCase.id];
@@ -263,7 +245,6 @@ function generateFeatureTable(
     mdLines.push("| " + mdRow.join(" | ") + " |");
   }
 
-  // Totals row
   consoleLines.push(
     headerCols.map((col) => "-".repeat(col.length)).join("-+-")
   );
@@ -286,7 +267,6 @@ function generateFeatureTable(
   consoleLines.push(consoleTotals.join(" | "));
   mdLines.push("| " + mdTotals.join(" | ") + " |");
 
-  // Markdown legend
   mdLines.push("\n### Legend\n");
   mdLines.push("- ✅ Pass");
   mdLines.push("- ❌ Fail");

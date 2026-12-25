@@ -24,7 +24,6 @@ const results: TestResult[] = [];
 // All calls use the supplied RPC, so no thirdweb gateway credentials are needed.
 const client = createThirdwebClient({ clientId: "ens-resolution-tests" });
 
-// Prefer suite / public RPCs so results don't depend on thirdweb gateway auth
 const RPC_URL = process.env.RPC_URL;
 if (!RPC_URL) {
   throw new Error("RPC_URL environment variable is required");
