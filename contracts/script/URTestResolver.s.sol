@@ -21,8 +21,6 @@ contract ResolverScript is Script {
     address constant ENS_V1_RESOLVER_MAINNET = 0x394D8EB4a4fDF599384DeAb25F31d111d755c398;
     address constant ENS_V1_RESOLVER_SEPOLIA = 0x551480F1492C616526BaDad2C84AE3E13524C9f6;
 
-    function setUp() public {}
-
     function trustedSenders() public pure returns (address[] memory trusted) {
         trusted = new address[](2);
         trusted[0] = ENS_V1_RESOLVER_MAINNET;
